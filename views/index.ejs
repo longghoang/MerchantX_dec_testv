@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AES PBKDF2 (AES-256-CBC) — Encrypt / Decrypt</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#f7fafc; color:#0f172a; padding:30px; }
+    .container { max-width:900px; margin:0 auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.08); }
+    label { display:block; margin-bottom:6px; font-weight:600; }
+    input[type=text], textarea { width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:6px; font-size:14px; }
+    textarea { min-height:120px; resize:vertical; }
+    .row { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+    .btn { background:#0ea5e9; color:white; padding:8px 14px; border-radius:6px; border:0; cursor:pointer; font-weight:600; transition:background 0.2s; }
+    .btn:hover { background:#0284c7; }
+    .btn.secondary { background:#64748b; }
+    .btn.secondary:hover { background:#475569; }
+    .result { background:#0f172a; color:#fff; padding:12px; border-radius:6px; word-break:break-all; position:relative; }
+    .meta { color:#475569; font-size:13px; margin-bottom:8px; }
+    .small { font-size:13px; color:#94a3b8; }
+    .error { color:#b91c1c; font-weight:700; }
+    footer { margin-top:18px; color:#64748b; font-size:13px; }
+    .copy-btn {
+      position:absolute; top:8px; right:8px;
+      background:#22c55e; border:none; color:#fff;
+      padding:4px 8px; border-radius:4px;
+      cursor:pointer; font-size:13px;
+    }
+    .copy-btn:hover { background:#16a34a; }
+    .copied {
+      position:absolute; top:-24px; right:10px;
+      background:#22c55e; color:#fff;
+      padding:2px 6px; border-radius:4px;
+      font-size:12px; animation: fade 1.2s ease-out forwards;
+    }
+    @keyframes fade {
+      0% {opacity:1; transform:translateY(0);}
+      100% {opacity:0; transform:translateY(-10px);}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Vncs ko phải là nơi tôi sinh ra nhưng là nhà cả tôi-my house</h1>
+    <h2><a href="http://localhost:3000/jwe">SmeBIDV_Dec</a></h2>
+    <h2>AES-256-CBC + PBKDF2 (SHA1) — Encrypt / Decrypt</h2>
+    <p class="meta">Salt: 32 bytes (hex), IV: 16 bytes (hex). Output = <code>saltHex(64) + ivHex(32) + cipherBase64</code></p>
+
+    <% if (error) { %>
+      <div class="error">Error: <%= error %></div>
+    <% } %>
+
+    <form action="/process" method="post">
+      <div style="margin-bottom:10px;">
+        <label>Passphrase (secret key)</label>
+        <input type="text" name="passphrase" value="<%= pass %>" />
+        <div class="small">Use the same passphrase as server (default shown for testing).</div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>Input</label>
+        <textarea name="text" placeholder="Text to encrypt or combined string to decrypt"><%= inputText %></textarea>
+      </div>
+
+      <div class="row">
+        <label style="width:80px;">Mode</label>
+        <div style="flex:1;">
+          <label style="display:inline-block; margin-right:10px;"><input type="radio" name="mode" value="encrypt" checked /> Encrypt</label>
+          <label style="display:inline-block; margin-right:10px;"><input type="radio" name="mode" value="decrypt" /> Decrypt</label>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <button type="submit" class="btn">Process</button>
+        <button type="button" class="btn secondary" onclick="document.querySelector('[name=text]').value=''">Clear</button>
+      </div>
+    </form>
+
+    <% if (result) { %>
+      <h3>Result</h3>
+      <div class="result" id="resultBox">
+        <button class="copy-btn" onclick="copyResult()">Copy</button>
+        <%= result %>
+      </div>
+    <% } %>
+
+    <footer>
+      <div><strong>Notes:</strong> Iterations=1989, PBKDF2 HMAC-SHA1, AES-256-CBC, PKCS7 padding.</div>
+      <div style="margin-top:6px;">This is a testing helper for pentest. Do not use in production to hold secrets.</div>
+    </footer>
+  </div>
+
+  <script>
+    function copyResult() {
+      const box = document.getElementById('resultBox');
+      const text = box.innerText.replace('Copy', '').trim();
+      navigator.clipboard.writeText(text)
+        .then(() => {
+          const note = document.createElement('div');
+          note.className = 'copied';
+          note.textContent = 'Copied!';
+          box.appendChild(note);
+          setTimeout(() => note.remove(), 1200);
+        })
+        .catch(err => alert('Copy failed: ' + err));
+    }
+  </script>
+</body>
+</html>

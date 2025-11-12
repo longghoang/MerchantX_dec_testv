@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>JWE Encrypt/Decrypt Tool</title>
+  <style>
+    body { font-family: Arial; margin: 40px; background: #f7f9fc; color: #333; }
+    textarea, input { width: 100%; margin: 8px 0; padding: 8px; font-family: monospace; }
+    button { background: #0078d7; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #005fa3; }
+    form { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 8px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .error { color: red; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🔐 JWE Encrypt / Decrypt Tool</h1>
+  <a href="/">← Quay lại AES tool</a>
+
+  <% if (error) { %><div class="error"><%= error %></div><% } %>
+
+  <form action="/jwe/encrypt" method="POST">
+    <h2>Encrypt</h2>
+    <label>Key (hex):</label>
+    <input type="text" name="key" value="<%= key %>" placeholder="vd: 4cedd2bc39974f6123...">
+    <label>JSON Data:</label>
+    <textarea name="jsonData" placeholder='{"username":"demo"}'></textarea>
+    <button type="submit">Encrypt</button>
+  </form>
+
+  <% if (encrypted) { %>
+    <h3>Encrypted Output (JWE JSON)</h3>
+    <textarea readonly rows="10"><%= encrypted %></textarea>
+  <% } %>
+
+  <hr>
+
+  <form action="/jwe/decrypt" method="POST">
+    <h2>Decrypt</h2>
+    <label>Key (hex):</label>
+    <input type="text" name="key" value="<%= key %>">
+    <label>JWE Token (compact):</label>
+    <textarea name="jwe" placeholder="eyJhbGciOi..."></textarea>
+    <button type="submit">Decrypt</button>
+  </form>
+
+  <% if (decrypted) { %>
+    <h3>Decrypted Plaintext</h3>
+    <textarea readonly rows="10"><%= decrypted %></textarea>
+  <% } %>
+</body>
+</html>

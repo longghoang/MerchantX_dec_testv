@@ -1,0 +1,14 @@
+{
+  "name": "aes-pbkdf2-ui",
+  "version": "1.0.0",
+  "description": "Simple web UI to encrypt/decrypt using PBKDF2(AES-256-CBC) format saltHex+ivHex+cipherBase64",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2"
+  }
+}
